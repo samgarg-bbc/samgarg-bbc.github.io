@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>School Spirit | BBC Spirit Hub</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../styles.css">
+
+</head>
+
+<body data-page="spirit" data-root="../">
+
+  <div class="app-bg-image" id="app-bg-image"></div>
+
+  <div class="bg-layer bg-layer--stripes"></div>
+
+  <div class="bg-layer bg-layer--glow"></div>
+
+  <div class="bg-layer bg-layer--particles" id="particles"></div>
+
+  <div class="app-shell">
+
+    <aside class="app-sidebar">
+
+      <div class="app-sidebar__brand">
+
+        <div class="app-sidebar__logo-wrap">
+
+          <img class="app-sidebar__logo is-placeholder" id="img-bbc-crest" src="" alt="" width="56" height="64">
+
+          <div class="crest-shield crest-shield--sidebar"><span class="crest-shield__star">★</span></div>
+
+        </div>
+
+        <div class="app-sidebar__brand-text"><span class="app-sidebar__app-name">BBC Spirit Hub</span><span class="app-sidebar__cohort">BBC Spirit 2026</span></div>
+
+      </div>
+
+      <nav class="sidebar-nav"></nav>
+
+      <div class="app-sidebar__footer"><p class="app-sidebar__motto">Sit Sine Labe Decus</p><div class="gwb-stripe-bar"></div></div>
+
+    </aside>
+
+    <div class="app-main">
+
+      <header class="app-topbar">
+
+        <button type="button" class="app-topbar__menu-btn" id="sidebar-toggle">☰</button>
+
+        <div class="app-topbar__left">
+
+          <p class="app-topbar__breadcrumb">BBC Spirit Hub / <span id="topbar-section">School Spirit</span></p>
+
+          <h1 class="app-topbar__title">School Spirit</h1>
+
+        </div>
+
+        <div class="app-topbar__right">
+
+          <div class="app-topbar__stat"><span class="app-topbar__stat-label">Next Event</span><span class="app-topbar__stat-value" id="topbar-event-days">--d</span></div>
+
+        </div>
+
+      </header>
+
+      <div class="app-content">
+
+        <div class="dashboard-grid">
+
+          <section class="card grid-span-5">
+
+            <div class="card__stripe"></div>
+
+            <div class="card__header-row"><div class="card__badge">★</div><h2 class="card__title">Spirit Countdown</h2></div>
+
+            <p class="card__subtitle" id="graduation-date-label">Next Event</p>
+
+            <div class="timer-grid" id="graduation-countdown">
+
+              <div class="timer-unit"><span class="timer-unit__value" id="grad-days">00</span><span class="timer-unit__label">Days</span></div>
+
+              <div class="timer-unit"><span class="timer-unit__value" id="grad-hours">00</span><span class="timer-unit__label">Hrs</span></div>
+
+              <div class="timer-unit"><span class="timer-unit__value" id="grad-minutes">00</span><span class="timer-unit__label">Min</span></div>
+
+              <div class="timer-unit"><span class="timer-unit__value" id="grad-seconds">00</span><span class="timer-unit__label">Sec</span></div>
+
+            </div>
+
+          </section>
+
+          <section class="card card--has-bg grid-span-7">
+
+            <div class="card__bg-image" id="quote-bg"></div>
+
+            <div class="card__inner">
+
+              <div class="card__header-row"><div class="card__badge">💬</div><h2 class="card__title">Quote of the Week</h2></div>
+
+              <blockquote class="quote-block" id="quote-of-week"><p class="quote-block__text"></p><footer class="quote-block__footer"><cite class="quote-block__cite"></cite></footer></blockquote>
+
+            </div>
+
+          </section>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <nav class="mobile-nav"></nav>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="../js/config.js"></script>
+
+  <script src="../js/core.js"></script>
+
+  <script src="../js/pages/spirit.js"></script>
+
+</body>
+
+</html>
+

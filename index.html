@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="BBC Spirit Hub — Green, White & Black for the whole school">
+
+  <meta name="theme-color" content="#006643">
+
+  <title>Dashboard | BBC Spirit Hub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body data-page="dashboard" data-root="./">
+
+  <div class="app-bg-image" id="app-bg-image" aria-hidden="true"></div>
+
+  <div class="bg-layer bg-layer--stripes" aria-hidden="true"></div>
+
+  <div class="bg-layer bg-layer--glow" aria-hidden="true"></div>
+
+  <div class="bg-layer bg-layer--particles" id="particles" aria-hidden="true"></div>
+
+
+
+  <div class="app-shell">
+
+    <aside class="app-sidebar" aria-label="Main navigation">
+
+      <div class="app-sidebar__brand">
+
+        <div class="app-sidebar__logo-wrap">
+
+          <img class="app-sidebar__logo is-placeholder" id="img-bbc-crest" src="" alt="BBC Crest" width="56" height="64">
+
+          <div class="crest-shield crest-shield--sidebar" aria-hidden="true"><span class="crest-shield__star">★</span></div>
+
+        </div>
+
+        <div class="app-sidebar__brand-text">
+
+          <span class="app-sidebar__app-name">BBC Spirit Hub</span>
+
+          <span class="app-sidebar__cohort">BBC Spirit 2026</span>
+
+        </div>
+
+      </div>
+
+      <nav class="sidebar-nav"></nav>
+
+      <div class="app-sidebar__footer">
+
+        <p class="app-sidebar__motto">Sit Sine Labe Decus</p>
+
+        <div class="gwb-stripe-bar" aria-hidden="true"></div>
+
+      </div>
+
+    </aside>
+
+
+
+    <div class="app-main">
+
+      <header class="app-topbar">
+
+        <button type="button" class="app-topbar__menu-btn" id="sidebar-toggle" aria-label="Open menu">☰</button>
+
+        <div class="app-topbar__left">
+
+          <p class="app-topbar__breadcrumb">BBC Spirit Hub / <span id="topbar-section">Dashboard</span></p>
+
+          <h1 class="app-topbar__title">The Green, White &amp; Black Hub</h1>
+
+        </div>
+
+        <div class="app-topbar__right">
+
+          <div class="app-topbar__stat"><span class="app-topbar__stat-label">Next Event</span><span class="app-topbar__stat-value" id="topbar-event-days">--d</span></div>
+
+          <div class="app-topbar__stat app-topbar__stat--live"><span class="live-dot"></span><span class="app-topbar__stat-label">Kickoff</span><span class="app-topbar__stat-value" id="topbar-kickoff">--:--:--</span></div>
+
+        </div>
+
+      </header>
+
+
+
+      <div class="app-content">
+
+        <section class="hero-panel" id="hero-panel">
+
+          <div class="hero-panel__media" id="hero-banner">
+
+            <div class="hero-panel__overlay"></div>
+
+            <div class="hero-panel__content hero-panel__content--split">
+
+              <div class="hero-panel__brand">
+
+                <p class="hero-panel__eyebrow">Brisbane Boys' College · GPS · Toowong</p>
+
+                <h2 class="hero-panel__headline">Green. White. Black.<br>Passion 26'</h2>
+
+                <p class="hero-panel__sub">Brisbane Boys' College Spirit Hub</p>
+
+              </div>
+
+              <div id="hero-spotlight" class="hero-spotlight-wrap is-hidden" aria-live="polite"></div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+
+        <div class="dashboard-grid">
+
+          <section class="card card--countdown grid-span-4">
+
+            <div class="card__stripe"></div>
+
+            <div class="card__header-row"><div class="card__badge">★</div><h2 class="card__title">Spirit Countdown</h2></div>
+
+            <p class="card__subtitle" id="graduation-date-label">Next GPS Fixture</p>
+
+            <div class="timer-grid" id="graduation-countdown">
+
+              <div class="timer-unit"><span class="timer-unit__value" id="grad-days">00</span><span class="timer-unit__label">Days</span></div>
+
+              <div class="timer-unit"><span class="timer-unit__value" id="grad-hours">00</span><span class="timer-unit__label">Hrs</span></div>
+
+              <div class="timer-unit"><span class="timer-unit__value" id="grad-minutes">00</span><span class="timer-unit__label">Min</span></div>
+
+              <div class="timer-unit"><span class="timer-unit__value" id="grad-seconds">00</span><span class="timer-unit__label">Sec</span></div>
+
+            </div>
+
+          </section>
+
+
+
+          <section class="card grid-span-8">
+
+            <div class="card__stripe"></div>
+
+            <div class="card__header-row"><div class="card__badge card__badge--live">FEATURED</div><h2 class="card__title">Next Fixture</h2></div>
+
+            <div id="featured-match-preview"></div>
+
+            <a class="btn-secondary btn-block" href="matchday/">View all fixtures →</a>
+
+          </section>
+
+
+
+          <section class="card grid-span-12">
+
+            <div class="card__stripe"></div>
+
+            <div class="card__header-row"><div class="card__badge">🏉</div><h2 class="card__title">Upcoming Matches</h2></div>
+
+            <div class="matches-grid matches-grid--compact" id="upcoming-matches-list"></div>
+
+          </section>
+
+
+
+          <section class="card grid-span-12 is-hidden" id="announcements-section">
+
+            <div class="card__stripe"></div>
+
+            <div class="card__header-row"><div class="card__badge">📣</div><h2 class="card__title">More Announcements</h2></div>
+
+            <div id="admin-messages-feed" class="admin-message-list"></div>
+
+            <a class="btn-secondary btn-block" href="announcements/">View all announcements →</a>
+
+          </section>
+
+
+
+          <section class="card card--has-bg grid-span-12">
+
+            <div class="card__bg-image" id="quote-bg"></div>
+
+            <div class="card__inner">
+
+              <div class="card__header-row"><div class="card__badge">💬</div><h2 class="card__title">Quote of the Week</h2></div>
+
+              <blockquote class="quote-block" id="quote-of-week"><p class="quote-block__text"></p><footer class="quote-block__footer"><cite class="quote-block__cite"></cite></footer></blockquote>
+
+            </div>
+
+          </section>
+
+
+
+          <section class="card grid-span-12 quick-links">
+
+            <a href="matchday/" class="quick-link">🏉 Matchday</a>
+
+            <a href="announcements/" class="quick-link">📣 Announcements</a>
+
+            <a href="voting/" class="quick-link">⭐ POTM</a>
+
+            <a href="houses/" class="quick-link">🏠 Houses</a>
+
+            <a href="spirit/" class="quick-link">★ School Spirit</a>
+
+          </section>
+
+        </div>
+
+
+
+        <footer class="site-footer">
+
+          <div class="gwb-stripe-bar gwb-stripe-bar--footer"></div>
+
+          <p class="site-footer__war-cry">GREEN · WHITE · BLACK</p>
+
+          <p>BBC Spirit Hub — Gentlemen of Honour Since 1902</p>
+
+        </footer>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <nav class="mobile-nav" aria-label="Mobile navigation"></nav>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="js/config.js"></script>
+
+  <script src="js/core.js"></script>
+
+  <script src="js/pages/dashboard.js"></script>
+
+</body>
+
+</html>
+

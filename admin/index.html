@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Admin | BBC Spirit Hub</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../styles.css">
+
+</head>
+
+<body data-page="admin" data-root="../">
+
+  <div class="app-shell app-shell--admin">
+
+    <div class="app-main app-main--full">
+
+      <header class="app-topbar app-topbar--admin">
+
+        <div class="app-topbar__left">
+
+          <p class="app-topbar__breadcrumb"><a href="../">← Back to Hub</a> / Admin</p>
+
+          <h1 class="app-topbar__title">BBC Spirit Hub Admin</h1>
+
+        </div>
+
+        <div class="app-topbar__right">
+
+          <span class="admin-user-badge is-hidden" id="admin-user-email"></span>
+
+          <button type="button" class="btn-secondary is-hidden" id="admin-logout">Sign Out</button>
+
+        </div>
+
+      </header>
+
+
+
+      <div class="app-content app-content--admin">
+
+        <section class="card" id="admin-login">
+
+          <div class="card__stripe"></div>
+
+          <h2 class="card__title">Admin Login</h2>
+
+          <p class="card__subtitle">Manage fixtures, announcements, site settings, houses &amp; voting from one place</p>
+
+          <form id="admin-login-form" class="admin-form">
+
+            <label class="admin-label">Email<input type="email" id="admin-email" required autocomplete="username"></label>
+
+            <label class="admin-label">Password<input type="password" id="admin-password" required autocomplete="current-password"></label>
+
+            <p class="vote-status vote-status--error" id="admin-login-error"></p>
+
+            <button type="submit" class="map-button">Sign In</button>
+
+          </form>
+
+          <p class="admin-hint">Create your admin user in Supabase → Authentication → Users</p>
+
+        </section>
+
+
+
+        <div id="admin-panel" class="is-hidden">
+
+          <nav class="admin-tabs" id="admin-tabs" aria-label="Admin sections">
+
+            <button type="button" class="admin-tab is-active" data-tab="overview">Overview</button>
+
+            <button type="button" class="admin-tab" data-tab="site">Site</button>
+
+            <button type="button" class="admin-tab" data-tab="matches">Matches</button>
+
+            <button type="button" class="admin-tab" data-tab="messages">Messages</button>
+
+            <button type="button" class="admin-tab" data-tab="houses">Houses</button>
+
+          </nav>
+
+
+
+          <!-- Overview -->
+
+          <section class="admin-tab-panel is-active" id="tab-overview">
+
+            <div class="admin-stats-grid" id="admin-stats"></div>
+
+            <section class="card">
+
+              <div class="card__stripe"></div>
+
+              <h2 class="card__title">Quick Actions</h2>
+
+              <div class="admin-quick-actions">
+
+                <button type="button" class="btn-secondary" data-goto="matches" data-action="add-match">+ Add Match</button>
+
+                <button type="button" class="btn-secondary" data-goto="site">Edit Site Settings</button>
+
+                <button type="button" class="btn-secondary" data-goto="messages">Post Announcement</button>
+
+                <button type="button" class="btn-secondary" data-goto="houses">Update House Points</button>
+
+              </div>
+
+            </section>
+
+          </section>
+
+
+
+          <!-- Site Settings -->
+
+          <section class="admin-tab-panel" id="tab-site">
+
+            <section class="card">
+
+              <div class="card__stripe"></div>
+
+              <h2 class="card__title">Branding &amp; Spirit</h2>
+
+              <div class="admin-form admin-form--grid">
+
+                <label class="admin-label">School Year<input type="text" id="cfg-school-year" placeholder="2026"></label>
+
+                <label class="admin-label">Spirit Tagline<input type="text" id="cfg-tagline" placeholder="Green. White. Black. As One."></label>
+
+                <label class="admin-label">Highlight Event Name<input type="text" id="cfg-event-label" placeholder="GPS Round 1"></label>
+
+                <label class="admin-label">Highlight Event Date<input type="datetime-local" id="cfg-event-date"></label>
+
+                <label class="admin-label admin-label--full">Quote of the Week<textarea id="cfg-quote-text" rows="3"></textarea></label>
+
+                <label class="admin-label admin-label--full">Quote Attribution<input type="text" id="cfg-quote-cite"></label>
+
+                <div class="admin-form__actions admin-label--full">
+
+                  <button type="button" class="map-button" id="save-config-btn">Save Site Settings</button>
+
+                </div>
+
+              </div>
+
+            </section>
+
+          </section>
+
+
+
+          <!-- Matches -->
+
+          <section class="admin-tab-panel" id="tab-matches">
+
+            <section class="card">
+
+              <div class="card__stripe"></div>
+
+              <div class="card__header-row">
+
+                <h2 class="card__title">Fixtures</h2>
+
+                <button type="button" class="map-button" id="add-match-btn">+ Add Match</button>
+
+              </div>
+
+              <div id="admin-match-list"></div>
+
+            </section>
+
+
+
+            <section class="card is-hidden" id="match-form-wrap">
+
+              <div class="card__stripe"></div>
+
+              <h2 class="card__title" id="match-form-title">Add Match</h2>
+
+              <form id="match-form" class="admin-form">
+
+                <input type="hidden" id="mf-id">
+
+                <div class="admin-form--grid">
+
+                  <label class="admin-label">Team / Title<input type="text" id="mf-title" required placeholder="e.g. First XV, Cricket 1st XI"></label>
+
+                  <label class="admin-label">Opponent<input type="text" id="mf-opponent" required placeholder="Opponent school"></label>
+
+                  <label class="admin-label">Venue<input type="text" id="mf-venue" placeholder="Venue"></label>
+
+                  <label class="admin-label">Kickoff<input type="datetime-local" id="mf-kickoff" required></label>
+
+                  <label class="admin-label">Sort Order<input type="number" id="mf-order" value="0"></label>
+
+                  <label class="admin-label admin-label--full">Map URL<input type="url" id="mf-map" placeholder="Google Maps directions link"></label>
+
+                  <label class="admin-label admin-label--full">Notes<textarea id="mf-notes" rows="3" placeholder="Match notes, reminders, or context for supporters"></textarea></label>
+
+                  <label class="admin-label admin-label--check"><input type="checkbox" id="mf-featured"> Featured on dashboard</label>
+
+                  <label class="admin-label admin-label--check"><input type="checkbox" id="mf-active" checked> Active / visible</label>
+
+                </div>
+
+
+
+                <div class="admin-subsection">
+
+                  <div class="admin-subsection__header">
+
+                    <h3 class="admin-subsection__title">Players (Man of the Match)</h3>
+
+                    <button type="button" class="btn-secondary btn-sm" id="add-player-btn">+ Add Player</button>
+
+                  </div>
+
+                  <div id="players-editor" class="admin-repeat-list"></div>
+
+                </div>
+
+
+
+                <div class="admin-form__actions">
+
+                  <button type="button" class="btn-secondary" id="match-form-cancel">Cancel</button>
+
+                  <button type="submit" class="map-button">Save Match</button>
+
+                </div>
+
+              </form>
+
+            </section>
+
+          </section>
+
+
+
+          <!-- Messages -->
+
+          <section class="admin-tab-panel" id="tab-messages">
+
+            <section class="card">
+
+              <div class="card__stripe"></div>
+
+              <h2 class="card__title">Post Announcement</h2>
+
+              <p class="card__subtitle">Share updates with the whole school — add your role so students know who is speaking; your name is added automatically</p>
+
+              <form id="message-form" class="admin-form">
+
+                <p class="admin-posting-as">Name (automatic): <strong id="message-author-preview">—</strong></p>
+
+                <label class="admin-label admin-label--full">Role<input type="text" id="msg-role" required placeholder="e.g. School Captain, Assistant Head of Secondary" list="role-suggestions"></label>
+
+                <datalist id="role-suggestions">
+
+                  <option value="School Captain">
+
+                  <option value="Vice Captain">
+
+                  <option value="Head of Secondary">
+
+                  <option value="Assistant Head of Secondary">
+
+                  <option value="Director of Sport">
+
+                  <option value="Spirit Coordinator">
+
+                </datalist>
+
+                <label class="admin-label admin-label--full">Title<input type="text" id="msg-title" required placeholder="e.g. Hype up for Saturday"></label>
+
+                <label class="admin-label admin-label--full">Message<textarea id="msg-body" rows="5" required placeholder="Your message to students and supporters…"></textarea></label>
+
+                <div class="admin-form__actions">
+
+                  <button type="submit" class="map-button">Publish Message</button>
+
+                </div>
+
+              </form>
+
+            </section>
+
+
+
+            <section class="card">
+
+              <div class="card__stripe"></div>
+
+              <h2 class="card__title">Published Messages</h2>
+
+              <div id="admin-message-list" class="admin-message-list"></div>
+
+            </section>
+
+          </section>
+
+
+
+          <!-- Houses -->
+
+          <section class="admin-tab-panel" id="tab-houses">
+
+            <section class="card">
+
+              <div class="card__stripe"></div>
+
+              <div class="card__header-row">
+
+                <h2 class="card__title">House Leaderboard</h2>
+
+                <div class="admin-form__actions">
+
+                  <button type="button" class="btn-secondary btn-sm" id="add-house-btn">+ Add House</button>
+
+                  <button type="button" class="map-button" id="save-houses-btn">Save Houses</button>
+
+                </div>
+
+              </div>
+
+              <p class="card__subtitle">Edit house names and points — ranks recalculate automatically on save</p>
+
+              <div class="table-wrapper">
+
+                <table class="data-table admin-house-table">
+
+                  <thead><tr><th>Rank</th><th>House</th><th>Points</th><th>Colours</th><th></th></tr></thead>
+
+                  <tbody id="houses-editor"></tbody>
+
+                </table>
+
+              </div>
+
+            </section>
+
+          </section>
+
+
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="admin-toast is-hidden" id="admin-toast" role="status"></div>
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="../js/config.js"></script>
+
+  <script src="../js/core.js"></script>
+
+  <script src="../js/pages/admin.js"></script>
+
+</body>
+
+</html>
+

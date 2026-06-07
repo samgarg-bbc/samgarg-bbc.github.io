@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matchday | BBC Spirit Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="matchday" data-root="../">
+  <div class="app-bg-image" id="app-bg-image"></div>
+  <div class="bg-layer bg-layer--stripes"></div>
+  <div class="bg-layer bg-layer--glow"></div>
+  <div class="bg-layer bg-layer--particles" id="particles"></div>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <div class="app-sidebar__logo-wrap">
+          <img class="app-sidebar__logo is-placeholder" id="img-bbc-crest" src="" alt="" width="56" height="64">
+          <div class="crest-shield crest-shield--sidebar"><span class="crest-shield__star">★</span></div>
+        </div>
+        <div class="app-sidebar__brand-text"><span class="app-sidebar__app-name">BBC Spirit Hub</span><span class="app-sidebar__cohort">BBC Spirit 2026</span></div>
+      </div>
+      <nav class="sidebar-nav"></nav>
+      <div class="app-sidebar__footer">
+        <p class="app-sidebar__motto">Sit Sine Labe Decus</p>
+        <div class="gwb-stripe-bar"></div>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="app-topbar">
+        <button type="button" class="app-topbar__menu-btn" id="sidebar-toggle">☰</button>
+        <div class="app-topbar__left">
+          <p class="app-topbar__breadcrumb">BBC Spirit Hub / <span id="topbar-section">Matchday</span></p>
+          <h1 class="app-topbar__title">Matchday Hub</h1>
+        </div>
+        <div class="app-topbar__right">
+          <div class="app-topbar__stat"><span class="app-topbar__stat-label">Next Event</span><span class="app-topbar__stat-value" id="topbar-event-days">--d</span></div>
+          <div class="app-topbar__stat app-topbar__stat--live"><span class="live-dot"></span><span class="app-topbar__stat-label">Kickoff</span><span class="app-topbar__stat-value" id="topbar-kickoff">--:--:--</span></div>
+        </div>
+      </header>
+      <div class="app-content">
+        <section class="page-header">
+          <h2 class="page-header__title">All Fixtures</h2>
+          <p class="page-header__sub">Live countdowns for every active fixture</p>
+        </section>
+        <div class="matches-grid" id="matches-grid"></div>
+        <footer class="site-footer"><p class="site-footer__war-cry">GREEN · WHITE · BLACK</p></footer>
+      </div>
+    </div>
+  </div>
+  <nav class="mobile-nav"></nav>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/pages/matchday.js"></script>
+</body>
+</html>
