@@ -66,7 +66,27 @@
 
           </form>
 
-          <p class="admin-hint">Create your admin user in Supabase → Authentication → Users</p>
+          <p class="admin-hint">Admin accounts must have <code>is_admin</code> enabled on their profile. First-time setup: run the SQL at the bottom of <code>supabase/schema.sql</code>.</p>
+
+        </section>
+
+
+
+        <section class="card is-hidden" id="admin-denied">
+
+          <div class="card__stripe"></div>
+
+          <h2 class="card__title">Access Denied</h2>
+
+          <p class="card__subtitle">This account is signed in but does not have admin privileges. Ask an existing admin to grant access from the Users tab, or use the SQL setup for your first admin account.</p>
+
+          <div class="admin-form__actions">
+
+            <a href="../" class="btn-secondary">Back to Hub</a>
+
+            <button type="button" class="map-button" id="admin-denied-logout">Sign Out</button>
+
+          </div>
 
         </section>
 
@@ -85,6 +105,8 @@
             <button type="button" class="admin-tab" data-tab="messages">Messages</button>
 
             <button type="button" class="admin-tab" data-tab="houses">Houses</button>
+
+            <button type="button" class="admin-tab" data-tab="users">Users</button>
 
           </nav>
 
@@ -192,9 +214,13 @@
 
                 <div class="admin-form--grid">
 
-                  <label class="admin-label">Team / Title<input type="text" id="mf-title" required placeholder="e.g. First XV, Cricket 1st XI"></label>
+                  <label class="admin-label">Match Title<input type="text" id="mf-title" required placeholder="e.g. 1st XI Game, GPS Round 3"></label>
+
+                  <label class="admin-label">BBC Team Name<input type="text" id="mf-team-name" required placeholder="e.g. BBC 1st XI, BBC First XV"></label>
 
                   <label class="admin-label">Opponent<input type="text" id="mf-opponent" required placeholder="Opponent school"></label>
+
+                  <label class="admin-label">Match Result (for tipping)<select id="mf-result"><option value="">Not decided yet</option><option value="bbc_win">BBC Win</option><option value="draw">Draw</option><option value="rival_win">Rival Win</option></select></label>
 
                   <label class="admin-label">Venue<input type="text" id="mf-venue" placeholder="Venue"></label>
 
@@ -338,13 +364,67 @@
 
                 <table class="data-table admin-house-table">
 
-                  <thead><tr><th>Rank</th><th>House</th><th>Points</th><th>Colours</th><th></th></tr></thead>
+                  <thead><tr><th>Rank</th><th>House</th><th>Points</th><th>Logo file</th><th>Colour</th><th></th></tr></thead>
 
                   <tbody id="houses-editor"></tbody>
 
                 </table>
 
               </div>
+
+            </section>
+
+          </section>
+
+
+
+          <!-- Users -->
+
+          <section class="admin-tab-panel" id="tab-users">
+
+            <section class="card">
+
+              <div class="card__stripe"></div>
+
+              <h2 class="card__title">Invite User</h2>
+
+              <p class="card__subtitle">Create a new account for tipping and announcements — share the temporary password securely</p>
+
+              <form id="invite-form" class="admin-form admin-form--grid">
+
+                <label class="admin-label">Display Name<input type="text" id="invite-name" required placeholder="e.g. Jamie T."></label>
+
+                <label class="admin-label">Email<input type="email" id="invite-email" required></label>
+
+                <label class="admin-label">Temporary Password<input type="text" id="invite-password" required minlength="6" placeholder="Min 6 characters"></label>
+
+                <label class="admin-label admin-label--checkbox admin-label--full"><input type="checkbox" id="invite-admin"> Grant admin access</label>
+
+                <div class="admin-form__actions admin-label--full">
+
+                  <button type="submit" class="map-button">Create Account</button>
+
+                </div>
+
+              </form>
+
+              <p class="admin-hint">If email confirmation is disabled in Supabase, you may need to sign in again after creating an account.</p>
+
+            </section>
+
+
+
+            <section class="card">
+
+              <div class="card__stripe"></div>
+
+              <h2 class="card__title">Members</h2>
+
+              <p class="card__subtitle">Manage display names, tipping points, and admin roles. To remove a login entirely, delete the user in Supabase → Authentication.</p>
+
+              <label class="admin-label admin-label--search">Search<input type="search" id="users-search" placeholder="Name or email…" autocomplete="off"></label>
+
+              <div id="users-editor"></div>
 
             </section>
 

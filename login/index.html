@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | BBC Spirit Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="login" data-root="../">
+  <div class="app-bg-image" id="app-bg-image"></div>
+  <div class="bg-layer bg-layer--stripes"></div>
+  <div class="bg-layer bg-layer--glow"></div>
+  <div class="bg-layer bg-layer--particles" id="particles"></div>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <div class="app-sidebar__logo-wrap">
+          <img class="app-sidebar__logo is-placeholder" id="img-bbc-crest" src="" alt="" width="56" height="64">
+          <div class="crest-shield crest-shield--sidebar"><span class="crest-shield__star">★</span></div>
+        </div>
+        <div class="app-sidebar__brand-text"><span class="app-sidebar__app-name">BBC Spirit Hub</span><span class="app-sidebar__cohort">BBC Spirit 2026</span></div>
+      </div>
+      <nav class="sidebar-nav"></nav>
+      <div class="app-sidebar__footer"><p class="app-sidebar__motto">Sit Sine Labe Decus</p><div class="gwb-stripe-bar"></div></div>
+    </aside>
+    <div class="app-main">
+      <header class="app-topbar">
+        <button type="button" class="app-topbar__menu-btn" id="sidebar-toggle">☰</button>
+        <div class="app-topbar__left">
+          <p class="app-topbar__breadcrumb">BBC Spirit Hub / <span id="topbar-section">Account</span></p>
+          <h1 class="app-topbar__title">Sign In to Tip</h1>
+        </div>
+      </header>
+      <div class="app-content">
+        <div class="login-grid">
+          <section class="card" id="login-card">
+            <div class="card__stripe"></div>
+            <h2 class="card__title">Welcome Back</h2>
+            <p class="card__subtitle">Sign in to tip on matches, climb the tipping ladder, and react to captain messages</p>
+            <form id="login-form" class="admin-form">
+              <label class="admin-label">Email<input type="email" id="login-email" required autocomplete="username"></label>
+              <label class="admin-label">Password<input type="password" id="login-password" required autocomplete="current-password"></label>
+              <p class="vote-status vote-status--error" id="login-error"></p>
+              <button type="submit" class="map-button">Sign In</button>
+            </form>
+            <p class="login-switch">No account? <button type="button" class="login-switch__btn" id="show-signup">Create one</button></p>
+          </section>
+
+          <section class="card is-hidden" id="signup-card">
+            <div class="card__stripe"></div>
+            <h2 class="card__title">Create Account</h2>
+            <p class="card__subtitle">Join the tipping competition — use your school email if you have one</p>
+            <form id="signup-form" class="admin-form">
+              <label class="admin-label">Display Name<input type="text" id="signup-name" required placeholder="e.g. Sam W." autocomplete="name"></label>
+              <label class="admin-label">Email<input type="email" id="signup-email" required autocomplete="username"></label>
+              <label class="admin-label">Password<input type="password" id="signup-password" required minlength="6" autocomplete="new-password"></label>
+              <p class="vote-status vote-status--error" id="signup-error"></p>
+              <button type="submit" class="map-button">Create Account</button>
+            </form>
+            <p class="login-switch">Already have an account? <button type="button" class="login-switch__btn" id="show-login">Sign in</button></p>
+          </section>
+
+          <section class="card is-hidden" id="account-card">
+            <div class="card__stripe"></div>
+            <h2 class="card__title">Your Account</h2>
+            <p class="card__subtitle" id="account-greeting">Signed in</p>
+            <div class="account-stats">
+              <div class="account-stat"><span class="account-stat__value" id="account-tip-points">0</span><span class="account-stat__label">Tipping Points</span></div>
+            </div>
+            <label class="admin-label">Display Name<input type="text" id="account-display-name"></label>
+            <div class="admin-form__actions">
+              <button type="button" class="map-button" id="save-profile-btn">Save Profile</button>
+              <button type="button" class="btn-secondary" id="logout-btn">Sign Out</button>
+            </div>
+            <p class="admin-hint"><a href="../voting/">Go to Match Tipping →</a></p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="mobile-nav"></nav>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/pages/login.js"></script>
+</body>
+</html>

@@ -8,18 +8,40 @@
     potm: function (matchId) { return "bbc_potm_" + matchId; },
   };
 
+  var HOUSE_STYLES = {
+    Hamilton: { bg: "#003366", text: "#ffffff", logo: "hamilton.png" },
+    Flynn: { bg: "#c45a1a", text: "#111111", logo: "flynn.png" },
+    Campbell: { bg: "#ffcc00", text: "#111111", logo: "campbell.png" },
+    Knox: { bg: "#e60000", text: "#111111", logo: "knox.png" },
+    Wesley: { bg: "#64b5f6", text: "#111111", logo: "wesley.png" },
+    Rudd: { bg: "#4caf50", text: "#111111", logo: "rudd.png" },
+    Wheller: { bg: "#800020", text: "#ffffff", logo: "wheller.png" },
+    Birtles: { bg: "#1565c0", text: "#ffffff", logo: "birtles.png" },
+    Cole: { bg: "#7b2cbf", text: "#ffffff", logo: "cole.png" },
+    McKenzie: { bg: "#d4a017", text: "#111111", logo: "mckenzie.png" },
+  };
+
   var DEFAULT_HOUSES = [
-    { house: "Birtles", points: 842, rank: 3, colors: ["#0077b6", "#ffffff", "#d4af37"] },
-    { house: "Campbell", points: 756, rank: 7, colors: ["#ffd700", "#111111", "#ffffff"] },
-    { house: "Cole", points: 910, rank: 1, colors: ["#7b2cbf", "#ffffff"] },
-    { house: "Flynn", points: 688, rank: 9, colors: ["#0077b6", "#c62828"] },
-    { house: "Hamilton", points: 801, rank: 5, colors: ["#0047ab", "#111111", "#ffffff"] },
-    { house: "Knox", points: 874, rank: 2, colors: ["#c62828", "#ffffff", "#111111"] },
-    { house: "McKenzie", points: 723, rank: 8, colors: ["#ff6f00", "#111111"] },
-    { house: "Rudd", points: 819, rank: 4, colors: ["#d4af37", "#111111", "#006643"] },
-    { house: "Wesley", points: 792, rank: 6, colors: ["#64b5f6", "#1565c0", "#ffffff"] },
-    { house: "Wheller", points: 645, rank: 10, colors: ["#880e4f", "#111111", "#ffffff"] },
+    { house: "Hamilton", points: 63, rank: 1, colors: ["#003366"], textColor: "#ffffff" },
+    { house: "Flynn", points: 59.5, rank: 2, colors: ["#c45a1a"], textColor: "#111111" },
+    { house: "Campbell", points: 53, rank: 3, colors: ["#ffcc00"], textColor: "#111111" },
+    { house: "Knox", points: 50, rank: 4, colors: ["#e60000"], textColor: "#111111" },
+    { house: "Wesley", points: 50, rank: 4, colors: ["#64b5f6"], textColor: "#111111" },
+    { house: "Rudd", points: 39, rank: 6, colors: ["#4caf50"], textColor: "#111111" },
+    { house: "Wheller", points: 33.5, rank: 7, colors: ["#800020"], textColor: "#ffffff" },
+    { house: "Birtles", points: 32, rank: 8, colors: ["#1565c0"], textColor: "#ffffff" },
+    { house: "Cole", points: 30.5, rank: 9, colors: ["#7b2cbf"], textColor: "#ffffff" },
+    { house: "McKenzie", points: 29.5, rank: 10, colors: ["#d4a017"], textColor: "#111111" },
   ];
+
+  var REACTION_OPTIONS = [
+    { id: "like", label: "Like" },
+    { id: "love", label: "Love" },
+    { id: "celebrate", label: "Well done" },
+    { id: "strong", label: "Strong" },
+    { id: "bbc", label: "BBC" },
+  ];
+  var TIP_POINTS_CORRECT = 10;
 
   var DEFAULT_BUCKET = [
     { id: "spirit-1", label: "Lead the Green-White-Black War Cry at a GPS fixture" },
@@ -48,6 +70,27 @@
   var imagePath = "assets/images/";
 
   function pad(n) { return String(n).padStart(2, "0"); }
+
+  function getHouseStyle(entry) {
+    var style = HOUSE_STYLES[entry.house] || {};
+    return {
+      bg: entry.colors && entry.colors[0] ? entry.colors[0] : (style.bg || "#006643"),
+      text: entry.textColor || style.text || "#ffffff",
+      logo: entry.logo || style.logo || "",
+    };
+  }
+
+  function formatRank(rank, tied) {
+    return (tied ? "T" : "") + rank;
+  }
+
+  function getMatchTeamName(match) {
+    return (match && (match.team_name || match.title)) || "BBC";
+  }
+
+  function getMatchTitle(match) {
+    return (match && match.title) || "Match";
+  }
 
   function getAuthorName(user) {
     if (!user) return "BBC Admin";
@@ -131,7 +174,8 @@
     if (!supabaseReady) {
       matchesCache = [{
         id: "demo-1",
-        title: "First XV",
+        title: "1st XV Game",
+        team_name: "BBC 1st XV",
         opponent: "Nudgee College",
         venue: "Miskin Oval · GPS Round",
         kickoff_at: "2026-06-14T14:30:00+10:00",
@@ -285,10 +329,28 @@
     });
   }
 
-  function buildFeedPostHTML(msg) {
+  function buildReactionBarHTML(messageId, counts, userReaction) {
+    return (
+      '<div class="feed-reactions" data-message-id="' + messageId + '">' +
+      REACTION_OPTIONS.map(function (option) {
+        var count = counts[option.id] || 0;
+        var active = userReaction === option.id ? " feed-reaction--active" : "";
+        return (
+          '<button type="button" class="feed-reaction' + active + '" data-reaction="' + option.id + '" aria-label="React ' + option.label + '">' +
+          '<span class="feed-reaction__label">' + option.label + "</span>" +
+          (count ? '<span class="feed-reaction__count">' + count + "</span>" : "") +
+          "</button>"
+        );
+      }).join("") +
+      "</div>"
+    );
+  }
+
+  function buildFeedPostHTML(msg, reactionData) {
+    reactionData = reactionData || { counts: {}, userReaction: null };
     var bodyHtml = escHtml(msg.body).replace(/\n/g, "<br>");
     return (
-      '<article class="feed-post">' +
+      '<article class="feed-post" data-message-id="' + msg.id + '">' +
       '<div class="feed-post__avatar" aria-hidden="true">' + avatarLabel(msg) + "</div>" +
       '<div class="feed-post__content">' +
       '<header class="feed-post__header">' +
@@ -297,11 +359,65 @@
       "</header>" +
       '<h3 class="feed-post__title">' + escHtml(msg.title) + "</h3>" +
       '<div class="feed-post__body">' + bodyHtml + "</div>" +
+      buildReactionBarHTML(msg.id, reactionData.counts, reactionData.userReaction) +
       "</div></article>"
     );
   }
 
-  function renderAnnouncementsFeed(containerId) {
+  async function fetchMessageReactions(messageIds) {
+    var map = {};
+    messageIds.forEach(function (id) { map[id] = { counts: {}, userReaction: null }; });
+    if (!supabaseReady || !messageIds.length) return map;
+    var res = await supabase.from("message_reactions").select("*").in("message_id", messageIds);
+    var session = await getSession();
+    var userId = session && session.user ? session.user.id : null;
+    (res.data || []).forEach(function (r) {
+      if (!map[r.message_id]) map[r.message_id] = { counts: {}, userReaction: null };
+      map[r.message_id].counts[r.reaction] = (map[r.message_id].counts[r.reaction] || 0) + 1;
+      if (userId && r.user_id === userId) map[r.message_id].userReaction = r.reaction;
+    });
+    return map;
+  }
+
+  async function castReaction(messageId, reaction) {
+    if (!supabaseReady) return null;
+    var session = await getSession();
+    if (!session || !session.user) return { error: "login_required" };
+    var userId = session.user.id;
+    var existing = await supabase.from("message_reactions").select("*").eq("message_id", messageId).eq("user_id", userId).maybeSingle();
+    if (existing.data) {
+      if (existing.data.reaction === reaction) {
+        await supabase.from("message_reactions").delete().eq("id", existing.data.id);
+      } else {
+        await supabase.from("message_reactions").update({ reaction: reaction }).eq("id", existing.data.id);
+      }
+    } else {
+      await supabase.from("message_reactions").insert({ message_id: messageId, user_id: userId, reaction: reaction });
+    }
+    return fetchMessageReactions([messageId]);
+  }
+
+  function wireReactionButtons(container) {
+    if (!container) return;
+    container.querySelectorAll(".feed-reaction").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        var post = btn.closest(".feed-post");
+        if (!post) return;
+        var messageId = post.dataset.messageId;
+        var result = await castReaction(messageId, btn.dataset.reaction);
+        if (result && result.error === "login_required") {
+          location.href = rootPath + "login/?redirect=" + encodeURIComponent(location.pathname + location.search);
+          return;
+        }
+        if (!result || !result[messageId]) return;
+        var bar = post.querySelector(".feed-reactions");
+        if (bar) bar.outerHTML = buildReactionBarHTML(messageId, result[messageId].counts, result[messageId].userReaction);
+        wireReactionButtons(post);
+      });
+    });
+  }
+
+  async function renderAnnouncementsFeed(containerId) {
     var container = document.getElementById(containerId);
     if (!container) return;
     var list = adminMessagesCache.slice();
@@ -309,6 +425,7 @@
       container.innerHTML = '<p class="empty-state">No announcements yet — check back after the next admin post.</p>';
       return;
     }
+    var reactionMap = await fetchMessageReactions(list.map(function (m) { return m.id; }));
     var html = [];
     var lastDate = "";
     list.forEach(function (msg) {
@@ -317,9 +434,10 @@
         html.push('<div class="feed-date-divider"><span>' + feedDateLabel(msg.created_at) + "</span></div>");
         lastDate = dateKey;
       }
-      html.push(buildFeedPostHTML(msg));
+      html.push(buildFeedPostHTML(msg, reactionMap[msg.id]));
     });
     container.innerHTML = html.join("");
+    wireReactionButtons(container);
   }
 
   function getNextKickoffMatch() {
@@ -385,13 +503,30 @@
       }
     });
 
-    var adminLink = document.createElement("a");
-    adminLink.href = rootPath + "admin/";
-    adminLink.className = "sidebar-nav__link sidebar-nav__link--admin";
-    adminLink.innerHTML = '<span class="sidebar-nav__icon">⚙</span> Admin';
-    sidebar.appendChild(adminLink);
-
     initShellToggle();
+    buildShellAuthLink();
+    buildShellAdminLink();
+  }
+
+  function buildShellAdminLink() {
+    var existing = document.getElementById("sidebar-admin-link");
+    if (existing) existing.remove();
+    getSession().then(function (session) {
+      if (!session || !session.user) return;
+      isCurrentUserAdmin().then(function (isAdmin) {
+        if (!isAdmin) return;
+        var sidebar = document.querySelector(".sidebar-nav");
+        if (!sidebar) return;
+        var adminLink = document.createElement("a");
+        adminLink.id = "sidebar-admin-link";
+        adminLink.href = rootPath + "admin/";
+        adminLink.className = "sidebar-nav__link sidebar-nav__link--admin";
+        adminLink.innerHTML = '<span class="sidebar-nav__icon">⚙</span> Admin';
+        var authLink = document.getElementById("sidebar-auth-link");
+        if (authLink) sidebar.insertBefore(adminLink, authLink);
+        else sidebar.appendChild(adminLink);
+      });
+    });
   }
 
   function initShellToggle() {
@@ -563,14 +698,36 @@
     setInterval(tick, 1000);
   }
 
+  function buildHouseLogoHTML(entry, style) {
+    var logoPath = entry.logo ? (entry.logo.indexOf("/") >= 0 ? entry.logo : rootPath + "assets/houses/" + entry.logo) : "";
+    if (logoPath) {
+      return '<img class="house-logo" src="' + escHtml(logoPath) + '" alt="" onerror="this.classList.add(\'house-logo--fallback\');this.alt=\'' + escHtml(entry.house.charAt(0)) + "';this.removeAttribute('src')\">";
+    }
+    return '<span class="house-logo house-logo--initial" style="background:' + style.bg + ';color:' + style.text + '">' + escHtml(entry.house.charAt(0)) + "</span>";
+  }
+
   function renderHouseTable(tbodyId, houses) {
     var tbody = document.getElementById(tbodyId);
     if (!tbody) return;
     tbody.innerHTML = "";
-    (houses || DEFAULT_HOUSES).forEach(function (entry) {
+    var table = tbody.closest("table");
+    if (table) table.classList.add("interhouse-table");
+    var list = houses || DEFAULT_HOUSES;
+    list.forEach(function (entry, i) {
+      var style = getHouseStyle(entry);
       var tr = document.createElement("tr");
-      if (entry.rank === 1) tr.className = "rank-1";
-      tr.innerHTML = "<td>" + entry.rank + "</td><td><span class=\"house-color-dot\" style=\"background:linear-gradient(135deg," + entry.colors.join(",") + ")\"></span>" + entry.house + "</td><td>" + Number(entry.points).toLocaleString() + "</td>";
+      tr.className = "interhouse-row";
+      tr.style.background = style.bg;
+      tr.style.color = style.text;
+      var points = Number(entry.points);
+      var pointsStr = points % 1 === 0 ? String(points) : points.toFixed(1);
+      var tied = list.some(function (other, j) {
+        return j !== i && other.rank === entry.rank && Number(other.points) === points;
+      });
+      tr.innerHTML =
+        "<td class=\"interhouse-row__place\">" + formatRank(entry.rank, tied) + "</td>" +
+        '<td class="interhouse-row__house">' + buildHouseLogoHTML(entry, style) + "<span>" + escHtml(entry.house) + "</span></td>" +
+        '<td class="interhouse-row__points">' + pointsStr + "</td>";
       tbody.appendChild(tr);
     });
   }
@@ -612,15 +769,15 @@
     return (
       '<article class="match-card' + (match.is_featured ? " match-card--featured" : "") + (compact ? " match-card--compact" : "") + '" data-match-id="' + match.id + '">' +
       (match.is_featured && showBadge ? '<span class="match-card__badge">Featured</span>' : "") +
-      '<div class="match-card__header"><span class="match-card__title">' + match.title + "</span><span class=\"match-card__status\">" + status + "</span></div>" +
-      '<p class="fixture-display"><span class="fixture-display__vs">' + match.title + '</span><span class="fixture-display__divider">vs</span><span class="fixture-display__rival">' + match.opponent + "</span></p>" +
+      '<div class="match-card__header"><span class="match-card__title">' + escHtml(getMatchTitle(match)) + "</span><span class=\"match-card__status\">" + status + "</span></div>" +
+      '<p class="fixture-display"><span class="fixture-display__vs">' + escHtml(getMatchTeamName(match)) + '</span><span class="fixture-display__divider">vs</span><span class="fixture-display__rival">' + escHtml(match.opponent) + "</span></p>" +
       '<p class="fixture-venue">' + match.venue + "</p>" +
       notesHtml +
       '<div class="match-card__countdown" data-kickoff="' + match.kickoff_at + '">' +
       '<span class="matchday-countdown__value match-card__hours">' + pad(totalH) + '</span>:<span class="matchday-countdown__value match-card__minutes">' + pad(r.minutes) + '</span>:<span class="matchday-countdown__value match-card__seconds">' + pad(r.seconds) + "</span>" +
       "</div>" +
       '<div class="match-card__actions">' +
-      '<a class="map-button map-button--sm" href="' + (match.map_url || "#") + '" target="_blank" rel="noopener">📍 Directions</a>' +
+      '<a class="map-button map-button--sm" href="' + (match.map_url || "#") + '" target="_blank" rel="noopener">Directions</a>' +
       '<a class="btn-secondary" href="' + rootPath + 'voting/?match=' + match.id + '">Vote →</a>' +
       "</div></article>"
     );
@@ -656,6 +813,24 @@
     var res = await supabase.from("potm_votes").select("*").eq("match_id", matchId).single();
     if (res.error || !res.data) return { votes: {} };
     return res.data;
+  }
+
+  async function incrementPrediction(matchId, field) {
+    if (!supabaseReady) {
+      var d = { bbc_win: 12, draw: 3, rival_win: 7 };
+      d[field] = (d[field] || 0) + 1;
+      return d;
+    }
+    var row = await fetchPredictions(matchId);
+    if (!row.match_id) {
+      await supabase.from("match_predictions").insert({ match_id: matchId, bbc_win: 0, draw: 0, rival_win: 0 });
+      row = { bbc_win: 0, draw: 0, rival_win: 0 };
+    }
+    var upd = {};
+    upd[field] = (row[field] || 0) + 1;
+    upd.updated_at = new Date().toISOString();
+    await supabase.from("match_predictions").update(upd).eq("match_id", matchId);
+    return fetchPredictions(matchId);
   }
 
   async function castPrediction(matchId, field) {
@@ -708,12 +883,170 @@
 
   async function signIn(email, password) {
     if (!supabaseReady) throw new Error("Supabase not configured");
-    return supabase.auth.signInWithPassword({ email: email, password: password });
+    var res = await supabase.auth.signInWithPassword({ email: email, password: password });
+    if (!res.error && res.data.session && res.data.session.user) {
+      await ensureUserProfile(res.data.session.user);
+    }
+    return res;
   }
 
   async function signOut() {
     if (!supabaseReady) return;
     return supabase.auth.signOut();
+  }
+
+  async function signUp(email, password, displayName) {
+    if (!supabaseReady) throw new Error("Supabase not configured");
+    var res = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: { data: { display_name: displayName || email.split("@")[0] } },
+    });
+    if (!res.error && res.data.user) {
+      await ensureUserProfile(res.data.user);
+    }
+    return res;
+  }
+
+  async function getUserProfile(userId) {
+    if (!supabaseReady || !userId) return null;
+    var res = await supabase.from("user_profiles").select("*").eq("id", userId).maybeSingle();
+    return res.data;
+  }
+
+  async function ensureUserProfile(user) {
+    if (!supabaseReady || !user) return null;
+    var existing = await getUserProfile(user.id);
+    if (existing) return existing;
+    var meta = user.user_metadata || {};
+    var displayName = meta.display_name || meta.full_name || meta.name;
+    if (!displayName && user.email) {
+      displayName = user.email.split("@")[0].split(/[._-]+/).filter(Boolean).map(function (w) {
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      }).join(" ");
+    }
+    if (!displayName) displayName = "Member";
+    var res = await supabase.from("user_profiles").insert({
+      id: user.id,
+      display_name: displayName,
+      email: user.email || null,
+    }).select().single();
+    if (res.error) return null;
+    return res.data;
+  }
+
+  async function isCurrentUserAdmin() {
+    var session = await getSession();
+    if (!session || !session.user) return false;
+    var profile = await getUserProfile(session.user.id);
+    return !!(profile && profile.is_admin);
+  }
+
+  async function setUserAdmin(userId, isAdmin) {
+    if (!supabaseReady) return { error: { message: "Supabase not configured" } };
+    if (!(await isCurrentUserAdmin())) return { error: { message: "Admin access required" } };
+    return supabase.from("user_profiles").update({
+      is_admin: !!isAdmin,
+      updated_at: new Date().toISOString(),
+    }).eq("id", userId);
+  }
+
+  async function countAdmins() {
+    if (!supabaseReady) return 0;
+    var res = await supabase.from("user_profiles").select("id", { count: "exact", head: true }).eq("is_admin", true);
+    return res.count || 0;
+  }
+
+  async function updateUserProfile(userId, fields) {
+    if (!supabaseReady) return null;
+    var session = await getSession();
+    var payload = Object.assign({}, fields, { updated_at: new Date().toISOString() });
+    if (!session || !session.user) return { error: { message: "Sign in required" } };
+    var me = await getUserProfile(session.user.id);
+    var isAdmin = !!(me && me.is_admin);
+    if (!isAdmin && userId !== session.user.id) {
+      return { error: { message: "Not authorized" } };
+    }
+    if (!isAdmin) {
+      delete payload.is_admin;
+      delete payload.tip_points;
+      delete payload.email;
+    }
+    return supabase.from("user_profiles").update(payload).eq("id", userId);
+  }
+
+  async function fetchUserProfiles() {
+    if (!supabaseReady) return [];
+    var res = await supabase.from("user_profiles").select("*").order("display_name");
+    return res.data || [];
+  }
+
+  async function fetchUserTip(matchId, userId) {
+    if (!supabaseReady || !userId) return null;
+    var res = await supabase.from("user_tips").select("*").eq("match_id", matchId).eq("user_id", userId).maybeSingle();
+    return res.data;
+  }
+
+  async function castUserTip(matchId, prediction) {
+    if (!supabaseReady) return { error: "offline" };
+    var session = await getSession();
+    if (!session || !session.user) return { error: "login_required" };
+    var existing = await fetchUserTip(matchId, session.user.id);
+    if (existing) return { error: "already_tipped", tip: existing };
+    var res = await supabase.from("user_tips").insert({
+      user_id: session.user.id,
+      match_id: matchId,
+      prediction: prediction,
+      points_earned: 0,
+    }).select().single();
+    if (res.error) return { error: res.error.message };
+    return { tip: res.data };
+  }
+
+  async function fetchTippingLadder(limit) {
+    if (!supabaseReady) return [];
+    var q = supabase.from("user_profiles").select("id, display_name, tip_points").order("tip_points", { ascending: false });
+    if (limit) q = q.limit(limit);
+    var res = await q;
+    return res.data || [];
+  }
+
+  async function awardTipPointsForMatch(matchId, result) {
+    if (!supabaseReady || !result) return;
+    var tipsRes = await supabase.from("user_tips").select("*").eq("match_id", matchId).eq("points_earned", 0);
+    var tips = tipsRes.data || [];
+    for (var i = 0; i < tips.length; i++) {
+      var tip = tips[i];
+      if (tip.prediction !== result) continue;
+      await supabase.from("user_tips").update({ points_earned: TIP_POINTS_CORRECT }).eq("id", tip.id);
+      var profile = await getUserProfile(tip.user_id);
+      if (profile) {
+        await updateUserProfile(tip.user_id, { tip_points: (profile.tip_points || 0) + TIP_POINTS_CORRECT });
+      }
+    }
+  }
+
+  function buildShellAuthLink() {
+    var existing = document.getElementById("sidebar-auth-link");
+    if (existing) existing.remove();
+    getSession().then(function (session) {
+      var sidebar = document.querySelector(".sidebar-nav");
+      if (!sidebar) return;
+      var link = document.createElement("a");
+      link.id = "sidebar-auth-link";
+      link.className = "sidebar-nav__link sidebar-nav__link--auth";
+      if (session && session.user) {
+        getUserProfile(session.user.id).then(function (profile) {
+          var name = profile && profile.display_name ? profile.display_name : getAuthorName(session.user);
+          link.href = rootPath + "login/";
+          link.innerHTML = escHtml(name);
+        });
+      } else {
+        link.href = rootPath + "login/";
+        link.innerHTML = "Sign In to Tip";
+      }
+      sidebar.appendChild(link);
+    });
   }
 
   async function initBase(pageTitle) {
@@ -756,6 +1089,7 @@
     fetchPredictions: fetchPredictions,
     fetchPotm: fetchPotm,
     castPrediction: castPrediction,
+    incrementPrediction: incrementPrediction,
     castPotm: castPotm,
     computePercentages: computePercentages,
     triggerConfetti: triggerConfetti,
@@ -769,6 +1103,28 @@
     signIn: signIn,
     signOut: signOut,
     getAuthorName: getAuthorName,
+    getMatchTeamName: getMatchTeamName,
+    getMatchTitle: getMatchTitle,
+    getHouseStyle: getHouseStyle,
+    HOUSE_STYLES: HOUSE_STYLES,
+    REACTION_OPTIONS: REACTION_OPTIONS,
+    TIP_POINTS_CORRECT: TIP_POINTS_CORRECT,
+    signUp: signUp,
+    getUserProfile: getUserProfile,
+    ensureUserProfile: ensureUserProfile,
+    isCurrentUserAdmin: isCurrentUserAdmin,
+    setUserAdmin: setUserAdmin,
+    countAdmins: countAdmins,
+    updateUserProfile: updateUserProfile,
+    fetchUserProfiles: fetchUserProfiles,
+    buildShellAdminLink: buildShellAdminLink,
+    fetchUserTip: fetchUserTip,
+    castUserTip: castUserTip,
+    fetchTippingLadder: fetchTippingLadder,
+    awardTipPointsForMatch: awardTipPointsForMatch,
+    castReaction: castReaction,
+    wireReactionButtons: wireReactionButtons,
+    buildReactionBarHTML: buildReactionBarHTML,
     loadAdminMessages: loadAdminMessages,
     adminMessagesCache: function () { return adminMessagesCache; },
     buildAdminMessageHTML: buildAdminMessageHTML,

@@ -3,10 +3,12 @@ document.addEventListener("DOMContentLoaded", async function () {
   await GWB.initBase("Admin");
 
   var loginView = document.getElementById("admin-login");
+  var deniedView = document.getElementById("admin-denied");
   var panelView = document.getElementById("admin-panel");
   var session = await GWB.getSession();
   var cachedMatches = [];
   var cachedConfig = null;
+  var cachedUsers = [];
 
   var HOUSE_COLORS = {
     Birtles: ["#0077b6", "#ffffff", "#d4af37"],
@@ -33,6 +35,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   function showPanel() {
     loginView.classList.add("is-hidden");
+    deniedView.classList.add("is-hidden");
     panelView.classList.remove("is-hidden");
     document.getElementById("admin-logout").classList.remove("is-hidden");
     var badge = document.getElementById("admin-user-email");
@@ -46,13 +49,35 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   function showLogin() {
     loginView.classList.remove("is-hidden");
+    deniedView.classList.add("is-hidden");
     panelView.classList.add("is-hidden");
     document.getElementById("admin-logout").classList.add("is-hidden");
     document.getElementById("admin-user-email").classList.add("is-hidden");
   }
 
-  if (session) showPanel();
-  else showLogin();
+  function showDenied() {
+    loginView.classList.add("is-hidden");
+    deniedView.classList.remove("is-hidden");
+    panelView.classList.add("is-hidden");
+    document.getElementById("admin-logout").classList.remove("is-hidden");
+    var badge = document.getElementById("admin-user-email");
+    if (session && session.user && badge) {
+      badge.textContent = session.user.email;
+      badge.classList.remove("is-hidden");
+    }
+  }
+
+  async function resolveAdminView() {
+    if (!session) {
+      showLogin();
+      return;
+    }
+    await GWB.ensureUserProfile(session.user);
+    if (await GWB.isCurrentUserAdmin()) showPanel();
+    else showDenied();
+  }
+
+  await resolveAdminView();
 
   document.getElementById("admin-login-form").addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -64,7 +89,13 @@ document.addEventListener("DOMContentLoaded", async function () {
       var res = await GWB.signIn(email, password);
       if (res.error) throw res.error;
       session = res.data.session;
-      showPanel();
+      await GWB.ensureUserProfile(session.user);
+      if (await GWB.isCurrentUserAdmin()) {
+        showPanel();
+        GWB.buildShellAdminLink();
+      } else {
+        showDenied();
+      }
     } catch (err) {
       errEl.textContent = err.message || "Login failed";
     }
@@ -74,6 +105,14 @@ document.addEventListener("DOMContentLoaded", async function () {
     await GWB.signOut();
     session = null;
     showLogin();
+    GWB.buildShellAdminLink();
+  });
+
+  document.getElementById("admin-denied-logout").addEventListener("click", async function () {
+    await GWB.signOut();
+    session = null;
+    showLogin();
+    GWB.buildShellAdminLink();
   });
 
   document.querySelectorAll(".admin-tab").forEach(function (tab) {
@@ -97,6 +136,10 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
   document.getElementById("add-player-btn").addEventListener("click", function () { addPlayerRow(); });
   document.getElementById("message-form").addEventListener("submit", postMessage);
+  document.getElementById("invite-form").addEventListener("submit", inviteUser);
+  document.getElementById("users-search").addEventListener("input", function () {
+    renderUsersEditor(cachedUsers);
+  });
 
   function updateAuthorPreview() {
     var el = document.getElementById("message-author-preview");
@@ -178,11 +221,13 @@ document.addEventListener("DOMContentLoaded", async function () {
     var tr = document.createElement("tr");
     var colors = (data && data.colors) || ["#006643", "#ffffff"];
     tr.dataset.colors = JSON.stringify(colors);
+    var style = GWB.getHouseStyle(data || { house: "", colors: colors });
     tr.innerHTML =
       '<td class="house-rank">—</td>' +
       '<td><input type="text" class="house-name-input" value="' + esc(data && data.house || "") + '" placeholder="House name"></td>' +
-      '<td><input type="number" class="house-points-input" value="' + (data ? data.points : 0) + '" min="0"></td>' +
-      '<td><span class="admin-house-colors">' + colors.join(", ") + '</span></td>' +
+      '<td><input type="number" class="house-points-input" value="' + (data ? data.points : 0) + '" min="0" step="0.5"></td>' +
+      '<td><input type="text" class="house-logo-input" value="' + esc(data && data.logo || "") + '" placeholder="e.g. hamilton.png"></td>' +
+      '<td><span class="admin-house-colors" style="background:' + style.bg + ';color:' + style.text + ';padding:4px 10px;border-radius:6px">' + style.bg + '</span></td>' +
       '<td><button type="button" class="btn-danger btn-sm house-remove-btn" aria-label="Remove house">✕</button></td>';
     tr.querySelector(".house-remove-btn").onclick = function () { tr.remove(); };
     tbody.appendChild(tr);
@@ -217,6 +262,143 @@ document.addEventListener("DOMContentLoaded", async function () {
     renderMatchList(cachedMatches);
     renderOverview(cachedMatches);
     await renderMessageList();
+    await renderUsersEditor();
+  }
+
+  function filterUsers(users, query) {
+    if (!query) return users;
+    var q = query.toLowerCase();
+    return users.filter(function (u) {
+      return (u.display_name || "").toLowerCase().indexOf(q) !== -1 ||
+        (u.email || "").toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function formatMemberDate(iso) {
+    if (!iso) return "—";
+    return new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  async function renderUsersEditor(users) {
+    var container = document.getElementById("users-editor");
+    if (!container) return;
+    if (!users) {
+      cachedUsers = await GWB.fetchUserProfiles();
+      users = cachedUsers;
+    } else {
+      cachedUsers = users;
+    }
+    var searchEl = document.getElementById("users-search");
+    var filtered = filterUsers(users, searchEl ? searchEl.value.trim() : "");
+    if (!users.length) {
+      container.innerHTML = '<p class="empty-state">No members yet — create an account above or have them sign up on the login page.</p>';
+      return;
+    }
+    if (!filtered.length) {
+      container.innerHTML = '<p class="empty-state">No members match your search.</p>';
+      return;
+    }
+    var currentUserId = session && session.user ? session.user.id : null;
+    container.innerHTML =
+      '<div class="table-wrapper"><table class="data-table admin-users-table"><thead><tr>' +
+      "<th>Display Name</th><th>Email</th><th>Role</th><th>Tip Points</th><th>Joined</th><th></th>" +
+      "</tr></thead><tbody>" +
+      filtered.map(function (u) {
+        var isAdmin = !!u.is_admin;
+        var roleBadge = isAdmin
+          ? '<span class="admin-role-badge admin-role-badge--admin">Admin</span>'
+          : '<span class="admin-role-badge">Member</span>';
+        var roleBtnLabel = isAdmin ? "Remove Admin" : "Make Admin";
+        var roleBtnClass = isAdmin ? "btn-secondary btn-sm toggle-admin-btn toggle-admin-btn--revoke" : "btn-secondary btn-sm toggle-admin-btn";
+        return (
+          '<tr data-user-id="' + u.id + '" data-is-admin="' + isAdmin + '">' +
+          '<td><input type="text" class="user-display-input" value="' + esc(u.display_name || "") + '"></td>' +
+          '<td>' + esc(u.email || "—") + "</td>" +
+          "<td>" + roleBadge + ' <button type="button" class="' + roleBtnClass + '">' + roleBtnLabel + "</button></td>" +
+          '<td><input type="number" class="user-points-input" min="0" step="1" value="' + (u.tip_points || 0) + '"></td>' +
+          "<td>" + formatMemberDate(u.created_at) + "</td>" +
+          '<td class="admin-users-table__actions"><button type="button" class="btn-secondary btn-sm save-user-btn">Save</button></td>' +
+          "</tr>"
+        );
+      }).join("") +
+      "</tbody></table></div>";
+
+    container.querySelectorAll(".save-user-btn").forEach(function (btn) {
+      btn.onclick = async function () {
+        var row = btn.closest("tr");
+        var name = row.querySelector(".user-display-input").value.trim();
+        var points = parseInt(row.querySelector(".user-points-input").value, 10);
+        if (!name) return;
+        if (isNaN(points) || points < 0) {
+          toast("Tip points must be zero or greater", true);
+          return;
+        }
+        var res = await GWB.updateUserProfile(row.dataset.userId, {
+          display_name: name,
+          tip_points: points,
+        });
+        if (res.error) toast(res.error.message, true);
+        else {
+          toast("Member updated");
+          renderUsersEditor();
+        }
+      };
+    });
+
+    container.querySelectorAll(".toggle-admin-btn").forEach(function (btn) {
+      btn.onclick = async function () {
+        var row = btn.closest("tr");
+        var userId = row.dataset.userId;
+        var currentlyAdmin = row.dataset.isAdmin === "true";
+        if (currentlyAdmin && userId === currentUserId) {
+          var adminCount = await GWB.countAdmins();
+          if (adminCount <= 1) {
+            toast("You are the last admin — promote someone else first", true);
+            return;
+          }
+        }
+        var res = await GWB.setUserAdmin(userId, !currentlyAdmin);
+        if (res.error) toast(res.error.message, true);
+        else {
+          toast(currentlyAdmin ? "Admin access removed" : "Admin access granted");
+          renderUsersEditor();
+        }
+      };
+    });
+  }
+
+  async function inviteUser(e) {
+    e.preventDefault();
+    var name = document.getElementById("invite-name").value.trim();
+    var email = document.getElementById("invite-email").value.trim();
+    var password = document.getElementById("invite-password").value;
+    var makeAdmin = document.getElementById("invite-admin").checked;
+    if (!name || !email || !password) return;
+    var adminSession = session;
+    try {
+      var res = await GWB.signUp(email, password, name);
+      if (res.error) throw res.error;
+      var newUserId = res.data.user && res.data.user.id;
+      var sessionSwitched = res.data.session && adminSession &&
+        res.data.session.user.id !== adminSession.user.id;
+      if (sessionSwitched) {
+        await GWB.signOut();
+        session = null;
+        showLogin();
+        toast("Account created — sign in again to continue.", false);
+        document.getElementById("invite-form").reset();
+        return;
+      }
+      if (newUserId && makeAdmin) {
+        var adminRes = await GWB.setUserAdmin(newUserId, true);
+        if (adminRes.error) throw adminRes.error;
+      }
+      toast(makeAdmin ? "Admin account created for " + email : "Member account created for " + email);
+      document.getElementById("invite-form").reset();
+      renderUsersEditor();
+    } catch (err) {
+      toast(err.message || "Could not create account", true);
+    }
   }
 
   async function renderMessageList() {
@@ -305,7 +487,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       '<div class="admin-stat-card"><span class="admin-stat-card__value">' + matches.length + '</span><span class="admin-stat-card__label">Total Fixtures</span></div>' +
       '<div class="admin-stat-card"><span class="admin-stat-card__value">' + active.length + '</span><span class="admin-stat-card__label">Active Fixtures</span></div>' +
       '<div class="admin-stat-card"><span class="admin-stat-card__value">' + totalPotm + '</span><span class="admin-stat-card__label">POTM Votes</span></div>' +
-      (featured ? '<div class="admin-stat-card admin-stat-card--wide"><span class="admin-stat-card__label">Featured</span><span class="admin-stat-card__value admin-stat-card__value--sm">' + featured.title + " vs " + featured.opponent + '</span></div>' : "");
+      (featured ? '<div class="admin-stat-card admin-stat-card--wide"><span class="admin-stat-card__label">Featured</span><span class="admin-stat-card__value admin-stat-card__value--sm">' + GWB.getMatchTitle(featured) + " — " + GWB.getMatchTeamName(featured) + " vs " + featured.opponent + '</span></div>' : "");
   }
 
   function renderMatchList(matches) {
@@ -319,7 +501,8 @@ document.addEventListener("DOMContentLoaded", async function () {
       return (
         '<div class="admin-match-row" data-id="' + m.id + '">' +
         '<div class="admin-match-row__info">' +
-        '<strong>' + m.title + " vs " + m.opponent + "</strong>" +
+        '<strong>' + GWB.getMatchTitle(m) + " — " + GWB.getMatchTeamName(m) + " vs " + m.opponent + "</strong>" +
+        (m.result ? '<span class="admin-tag admin-tag--green">Result: ' + m.result + "</span>" : "") +
         '<span>' + new Date(m.kickoff_at).toLocaleString("en-AU") + " · " + m.venue + "</span>" +
         '<span class="admin-match-row__meta">' + playerCount + " player" + (playerCount !== 1 ? "s" : "") + " · Order " + m.sort_order + "</span>" +
         '<span class="admin-tags">' +
@@ -371,7 +554,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     document.getElementById("match-form-title").textContent = isNew ? "Add Match" : "Edit Match";
     document.getElementById("mf-id").value = isNew ? "" : match.id;
     document.getElementById("mf-title").value = match ? match.title : "";
+    document.getElementById("mf-team-name").value = match ? (match.team_name || match.title) : "";
     document.getElementById("mf-opponent").value = match ? match.opponent : "";
+    document.getElementById("mf-result").value = match && match.result ? match.result : "";
     document.getElementById("mf-venue").value = match ? match.venue : "";
     document.getElementById("mf-kickoff").value = match && match.kickoff_at ? toLocalInput(match.kickoff_at) : "";
     document.getElementById("mf-notes").value = match ? (match.notes || "") : "";
@@ -405,9 +590,12 @@ document.addEventListener("DOMContentLoaded", async function () {
       return;
     }
 
+    var resultVal = document.getElementById("mf-result").value;
     var payload = {
       title: document.getElementById("mf-title").value.trim(),
+      team_name: document.getElementById("mf-team-name").value.trim(),
       opponent: document.getElementById("mf-opponent").value.trim(),
+      result: resultVal || null,
       venue: document.getElementById("mf-venue").value.trim(),
       kickoff_at: kickoffIso,
       notes: document.getElementById("mf-notes").value.trim(),
@@ -430,14 +618,19 @@ document.addEventListener("DOMContentLoaded", async function () {
       res = await sb.from("matches").insert(payload).select().single();
       if (res.data) {
         await sb.from("potm_votes").insert({ match_id: res.data.id, votes: {} });
+        await sb.from("match_predictions").insert({ match_id: res.data.id, bbc_win: 0, draw: 0, rival_win: 0 });
       }
     }
     if (res.error) {
       toast(res.error.message, true);
       return;
     }
+    var matchId = id || (res.data && res.data.id);
+    if (matchId && resultVal) {
+      await GWB.awardTipPointsForMatch(matchId, resultVal);
+    }
     document.getElementById("match-form-wrap").classList.add("is-hidden");
-    toast("Match saved");
+    toast(resultVal ? "Match saved — tip points awarded" : "Match saved");
     loadAdminData();
   }
 
@@ -491,10 +684,15 @@ document.addEventListener("DOMContentLoaded", async function () {
       var name = tr.querySelector(".house-name-input").value.trim();
       var storedColors = JSON.parse(tr.dataset.colors || "[]");
       var colors = storedColors.length ? storedColors : (HOUSE_COLORS[name] || ["#006643", "#ffffff"]);
+      var logoInput = tr.querySelector(".house-logo-input");
+      var logo = logoInput ? logoInput.value.trim() : "";
+      var style = GWB.getHouseStyle({ house: name, colors: colors });
       return {
         house: name,
-        points: parseInt(tr.querySelector(".house-points-input").value, 10) || 0,
-        colors: colors,
+        points: parseFloat(tr.querySelector(".house-points-input").value) || 0,
+        colors: colors.length ? colors : [style.bg],
+        textColor: style.text,
+        logo: logo,
         rank: 0,
       };
     }).filter(function (h) { return h.house; });
@@ -505,7 +703,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     houses.sort(function (a, b) { return b.points - a.points; });
-    houses.forEach(function (h, i) { h.rank = i + 1; });
+    var rank = 1;
+    houses.forEach(function (h, i) {
+      if (i > 0 && h.points < houses[i - 1].points) rank = i + 1;
+      h.rank = rank;
+    });
 
     var res = await sb.from("app_config").update({
       house_leaderboard: houses,

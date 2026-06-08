@@ -5,9 +5,9 @@ window.GWB_CONFIG = {
 
 window.GWB_NAV = [
   { page: "dashboard", segment: "", label: "Dashboard", icon: "⌂" },
-  { page: "announcements", segment: "announcements/", label: "Announcements", icon: "📣" },
-  { page: "matchday", segment: "matchday/", label: "Matchday", icon: "🏉" },
-  { page: "voting", segment: "voting/", label: "POTM", icon: "⭐" },
-  { page: "houses", segment: "houses/", label: "Houses", icon: "🏠" },
+  { page: "announcements", segment: "announcements/", label: "Announcements", icon: "A" },
+  { page: "matchday", segment: "matchday/", label: "Matchday", icon: "M" },
+  { page: "voting", segment: "voting/", label: "Tipping", icon: "T" },
+  { page: "houses", segment: "houses/", label: "Houses", icon: "H" },
   { page: "spirit", segment: "spirit/", label: "School Spirit", icon: "★" },
 ];

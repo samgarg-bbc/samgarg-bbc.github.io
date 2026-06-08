@@ -1692,6 +1692,291 @@ body {
   color: var(--color-accent-gold-light);
 }
 
+/* Interhouse coloured bands */
+.interhouse-table {
+  border: 2px solid #111;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.interhouse-table__head {
+  background: #fff;
+}
+
+.interhouse-table__head th {
+  color: #111;
+  font-weight: 800;
+  text-align: center;
+  border: 1px solid #111;
+  background: #fff;
+}
+
+.interhouse-table .interhouse-row td {
+  border: 1px solid #111;
+  font-weight: 700;
+  text-align: center;
+  padding: 10px 14px;
+}
+
+.interhouse-row__house {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: 800;
+}
+
+.interhouse-row__place,
+.interhouse-row__points {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.house-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.house-logo--initial,
+.house-logo--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  border: 1px solid rgba(0,0,0,0.15);
+}
+
+.interhouse-banner {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Tipping ladder */
+.tipping-ladder {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tipping-ladder__row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: var(--spacing-sm);
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius-btn);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.tipping-ladder__rank {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--color-accent-gold);
+}
+
+.tipping-ladder__name { font-weight: 700; }
+.tipping-ladder__pts {
+  font-family: var(--font-display);
+  color: var(--color-bbc-green-light);
+}
+
+.tip-login-prompt {
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--spacing-md);
+  color: var(--color-gray-light);
+}
+
+.tip-login-prompt a { color: var(--color-bbc-green-light); }
+
+.vote-status--scored {
+  margin-top: var(--spacing-sm);
+  color: var(--color-accent-gold-light);
+  font-weight: 700;
+}
+
+/* Message reactions */
+.feed-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.feed-reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.2);
+  color: var(--color-white);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.feed-reaction:hover {
+  background: rgba(0,102,67,0.25);
+  transform: scale(1.05);
+}
+
+.feed-reaction--active {
+  background: rgba(0,102,67,0.4);
+  border-color: var(--color-bbc-green-light);
+  box-shadow: 0 0 0 2px rgba(0,168,107,0.25);
+}
+
+.feed-reaction__count {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-gray-light);
+}
+
+/* Login page */
+.login-grid {
+  display: grid;
+  gap: var(--spacing-lg);
+  max-width: 480px;
+}
+
+.login-switch {
+  margin-top: var(--spacing-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray);
+}
+
+.login-switch__btn {
+  background: none;
+  border: none;
+  color: var(--color-bbc-green-light);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  font-family: var(--font-body);
+  font-size: inherit;
+}
+
+.account-stats {
+  display: flex;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+}
+
+.account-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-md);
+  background: rgba(0,102,67,0.15);
+  border-radius: var(--radius-btn);
+  min-width: 100px;
+}
+
+.account-stat__value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--color-bbc-green-light);
+}
+
+.account-stat__label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-gray);
+}
+
+.sidebar-nav__link--auth {
+  margin-top: auto;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: var(--spacing-md);
+}
+
+.admin-users-table .user-display-input,
+.admin-users-table .user-points-input {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.35);
+  color: var(--color-white);
+  font-family: var(--font-body);
+  width: 100%;
+}
+
+.admin-users-table .user-points-input {
+  width: 5rem;
+}
+
+.admin-users-table__actions {
+  white-space: nowrap;
+}
+
+.admin-users-table td .toggle-admin-btn {
+  margin-top: 6px;
+  display: inline-block;
+}
+
+.admin-role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(255,255,255,0.08);
+  color: var(--color-gray);
+}
+
+.admin-role-badge--admin {
+  background: rgba(212, 175, 55, 0.2);
+  color: #f5d76e;
+}
+
+.admin-label--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.admin-label--checkbox input {
+  width: auto;
+}
+
+.admin-label--search {
+  margin-bottom: var(--spacing-md);
+  max-width: 320px;
+}
+
+.toggle-admin-btn--revoke {
+  border-color: rgba(198, 40, 40, 0.45);
+  color: #ef9a9a;
+}
+
+.admin-house-table .house-logo-input {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.35);
+  color: var(--color-white);
+  font-family: var(--font-body);
+  width: 120px;
+}
+
 /* --------------------------------------------------------------------------
    Bucket List
    -------------------------------------------------------------------------- */
@@ -1780,6 +2065,17 @@ body {
   line-height: 0;
   vertical-align: -0.35em;
   margin-right: 4px;
+  opacity: 0.6;
+}
+
+.quote-block__text::after {
+  content: "\201D";
+  font-family: var(--font-display);
+  color: var(--color-bbc-green-light);
+  font-size: 3rem;
+  line-height: 0;
+  vertical-align: -0.35em;
+  margin-left: 4px;
   opacity: 0.6;
 }
 
